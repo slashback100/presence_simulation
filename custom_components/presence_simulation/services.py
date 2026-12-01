@@ -358,20 +358,33 @@ class PresenceSimulationServices:
             if entity.restore and not after_ha_restart:
                 service_data: Dict[str, Any] = {}
                 service_data["scene_id"] = self._get_scene_name(switch_id)
-                service_data["snapshot_entities"] = expanded_entities
-                _LOGGER.debug("Saving scene before launching the simulation")
-                try:
-                    context = Context(
-                        user_id=self._system_user.id if self._system_user else None
+                # Never snapshot the simulation switch itself. If it ends up in
+                # the expanded list (via a group, a label or a service-call
+                # override), restoring the scene at stop calls switch.turn_on,
+                # which re-enters start() and turns the switch back on (#233).
+                scene_entities = [
+                    item for item in expanded_entities if item != switch_id
+                ]
+                if not scene_entities:
+                    _LOGGER.debug(
+                        "No entities left to snapshot for %s, skipping restore scene",
+                        switch_id,
                     )
-                    await self._hass.services.async_call(
-                        "scene", "create", service_data, blocking=True, context=context
-                    )
-                except Exception as e:
-                    _LOGGER.error(
-                        "Scene could not be created, continue without the restore functionality: %s",
-                        e,
-                    )
+                else:
+                    service_data["snapshot_entities"] = scene_entities
+                    _LOGGER.debug("Saving scene before launching the simulation")
+                    try:
+                        context = Context(
+                            user_id=self._system_user.id if self._system_user else None
+                        )
+                        await self._hass.services.async_call(
+                            "scene", "create", service_data, blocking=True, context=context
+                        )
+                    except Exception as e:
+                        _LOGGER.error(
+                            "Scene could not be created, continue without the restore functionality: %s",
+                            e,
+                        )
 
         _LOGGER.debug("Getting the historic from %s to %s for %s", history_start, history_end, expanded_entities)
 
