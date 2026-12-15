@@ -1,0 +1,47 @@
+{
+  "title": "Presentziaren simulazioa",
+  "common": {
+    "snapshot_empty": "Gordetako historiak ez du gertaera erabilgarririk.",
+    "snapshot_unavailable": "Ez dago gordetako historia erabilgarririk. Simulazioa ez da abiarazi."
+  },
+  "config": {
+    "error": {
+      "not_unique_name": "Aukeratutako etengailu-izena beste entitate batek darabil dagoeneko; aukeratu beste izen bat"
+    },
+    "step": {
+      "user": {
+        "description": "Konfigurazioa",
+        "data": {
+          "switch": "Presentzia-simulazioaren etengailuaren izena",
+          "entities": "Entitatea edo entitate-taldea",
+          "delta": "Delta (egunetan)",
+          "interval": "Eguneratze-tartea (segundotan)",
+          "restore": "Leheneratu egoera simulazioaren ondoren",
+          "random": "Gehitu ausazko atzerapena entitateen egoera aldatzean. Parametro honek gehienezko atzerapena zehazten du, segundotan",
+          "unavailable_as_off": "Hartu «Ez dago erabilgarri» egoera «Itzalita» gisa",
+          "brightness": "Argiak funtzio hori onartzen badu erabiliko den distira"
+        }
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "cannot_change_name": "Etengailuaren izena ezin da aldatu"
+    },
+    "step": {
+      "init": {
+        "description": "Konfigurazioa",
+        "data": {
+          "switch": "Presentzia-simulazioaren etengailuaren izena",
+          "entities": "Entitatea edo entitate-taldea",
+          "delta": "Delta (egunetan)",
+          "interval": "Eguneratze-tartea (segundotan)",
+          "restore": "Leheneratu egoera simulazioaren ondoren",
+          "random": "Gehitu ausazko atzerapena entitateen egoera aldatzean. Parametro honek gehienezko atzerapena zehazten du, segundotan",
+          "unavailable_as_off": "Hartu «Ez dago erabilgarri» egoera «Itzalita» gisa",
+          "brightness": "Argiak funtzio hori onartzen badu erabiliko den distira"
+        }
+      }
+    }
+  }
+}
