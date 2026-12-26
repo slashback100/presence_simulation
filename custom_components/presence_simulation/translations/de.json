@@ -39,5 +39,9 @@
                 }
             }
         }
+    },
+    "common": {
+        "snapshot_empty": "Der gespeicherte Verlauf enthält keine verwendbaren Ereignisse.",
+        "snapshot_unavailable": "Kein verwendbarer gespeicherter Verlauf. Die Simulation wurde nicht gestartet."
     }
 }
