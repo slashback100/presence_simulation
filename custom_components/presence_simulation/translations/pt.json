@@ -1,0 +1,47 @@
+{
+    "title": "Simulação de presença",
+    "common": {
+        "snapshot_empty": "O histórico guardado não contém eventos utilizáveis.",
+        "snapshot_unavailable": "Não há histórico guardado utilizável. A simulação não foi iniciada."
+    },
+    "config": {
+        "error": {
+            "not_unique_name": "O nome escolhido para o interruptor já está a ser usado por outra entidade; escolhe outro nome"
+        },
+        "step": {
+            "user": {
+                "description": "Configuração",
+                "data": {
+                    "switch": "O nome do interruptor da simulação de presença",
+                    "entities": "Entidade ou grupo de entidades",
+                    "delta": "Diferença (em dias)",
+                    "interval": "Intervalo de atualização (em segundos)",
+                    "restore": "Repor o estado depois da simulação",
+                    "random": "Adiciona um tempo aleatório ao mudar as entidades. Este parâmetro define o tempo máximo em segundos",
+                    "unavailable_as_off": "Considerar o estado Indisponível como Desligado",
+                    "brightness": "Brilho a usar se a luz suportar esta funcionalidade"
+                }
+            }
+        }
+    },
+    "options": {
+        "error": {
+            "cannot_change_name": "O nome do interruptor não pode ser alterado"
+        },
+        "step": {
+            "init": {
+                "description": "Configuração",
+                "data": {
+                    "switch": "O nome do interruptor da simulação de presença",
+                    "entities": "Entidade ou grupo de entidades",
+                    "delta": "Diferença (em dias)",
+                    "interval": "Intervalo de atualização (em segundos)",
+                    "restore": "Repor o estado depois da simulação",
+                    "random": "Adiciona um tempo aleatório ao mudar as entidades. Este parâmetro define o tempo máximo em segundos",
+                    "unavailable_as_off": "Considerar o estado Indisponível como Desligado",
+                    "brightness": "Brilho a usar se a luz suportar esta funcionalidade"
+                }
+            }
+        }
+    }
+}
