@@ -210,6 +210,10 @@ class PresenceSimulationServices:
                 )
                 return
 
+            if call.data.get("delta", 1) <= 0:
+                _LOGGER.error("Invalid delta value %r: it must be greater than 0", call.data["delta"])
+                return
+
             # This option must be applied even when replacing a running simulation.
             if "use_snapshot" in call.data:
                 await entity.set_use_snapshot(call.data.get("use_snapshot", False))
@@ -323,6 +327,11 @@ class PresenceSimulationServices:
             cycle = max(0, int((current_date - history_end).total_seconds() // cycle_seconds))
             replay_offset = timedelta(days=entity.delta * (cycle + 1))
 
+        # The replayed window ends here, so this is when the next cycle starts.
+        # Compute it now: the scheduler resets the overridden delta, and the
+        # length of a snapshot is independent of the configured delta.
+        restart_at = (history_end or current_date) + replay_offset
+
         try:
             expanded_entities = await self._expand_entities(entity.entities)
         except Exception as e:
@@ -396,7 +405,7 @@ class PresenceSimulationServices:
                 switch_id,
                 call,
                 replay_offset,
-                history_end,
+                restart_at,
                 self._next_run_id(switch_id),
             )
         else:
@@ -415,7 +424,7 @@ class PresenceSimulationServices:
                 switch_id,
                 call,
                 replay_offset,
-                history_end,
+                restart_at,
                 self._next_run_id(switch_id),
             )
 
@@ -425,7 +434,7 @@ class PresenceSimulationServices:
         switch_id: str,
         call: Optional[Any],
         replay_offset: timedelta,
-        history_end: Optional[datetime],
+        restart_at: datetime,
         run_id: int,
     ) -> None:
         """Start replay tasks from recorder history or a persisted snapshot."""
@@ -450,7 +459,7 @@ class PresenceSimulationServices:
 
         self._hass.async_create_task(
             self._schedule_restart(
-                call, switch_id=switch_id, history_end=history_end, run_id=run_id
+                call, switch_id=switch_id, restart_at=restart_at, run_id=run_id
             )
         )
         _LOGGER.debug("All async tasks launched")
@@ -656,29 +665,22 @@ class PresenceSimulationServices:
         self,
         call: Any,
         switch_id: str,
-        history_end: Optional[datetime] = None,
+        restart_at: datetime,
         run_id: Optional[int] = None,
     ) -> None:
-        """Make sure that once delta days is passed, relaunch the simulation."""
+        """Relaunch the simulation once the replayed window has passed."""
         entity = self._get_switch_entity()[switch_id]
         use_snapshot = entity.use_snapshot
         await entity.reset_default_values_async()
         if use_snapshot:
             # A snapshot must survive cycle restarts and Home Assistant restarts.
             await entity.set_use_snapshot(True)
-        _LOGGER.debug("Presence simulation will be relaunched in %i days", entity.delta)
-
-        if history_end is None:
-            start_plus_delta = datetime.now(timezone.utc) + timedelta(days=entity.delta)
-        else:
-            cycle_seconds = timedelta(days=entity.delta).total_seconds()
-            cycle = max(0, int((datetime.now(timezone.utc) - history_end).total_seconds() // cycle_seconds))
-            start_plus_delta = history_end + timedelta(days=entity.delta * (cycle + 1))
+        _LOGGER.debug("Presence simulation will be relaunched at %s", restart_at)
 
         while self._is_running(switch_id) and (
             run_id is None or self._is_current_run(switch_id, run_id)
         ):
-            secs_left = (start_plus_delta - datetime.now(timezone.utc)).total_seconds()
+            secs_left = (restart_at - datetime.now(timezone.utc)).total_seconds()
             if secs_left <= 0:
                 break
             await asyncio.sleep(min(secs_left, entity.interval))
@@ -686,7 +688,7 @@ class PresenceSimulationServices:
         if self._is_running(switch_id) and (
             run_id is None or self._is_current_run(switch_id, run_id)
         ):
-            _LOGGER.debug("%s has passed, presence simulation is relaunched", entity.delta)
+            _LOGGER.debug("%s has passed, presence simulation is relaunched", restart_at)
             await self.stop_simulation(call, restart=True, switch_id=switch_id)
             await self.start_simulation(call, restart=True, switch_id=switch_id)
 
